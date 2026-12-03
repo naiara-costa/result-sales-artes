@@ -256,7 +256,7 @@ footer{padding:32px 0 48px;color:var(--cor-texto-suave);font-size:14px;border-to
         <label for="l-tel">WhatsApp<input id="l-tel" type="tel" autocomplete="tel" inputmode="tel"></label>
       </div>
       <p class="erro" id="l-erro" role="alert"></p>
-      <button class="btn full" type="submit">Escolher um horário</button>
+      <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn" style="flex:1;min-width:220px" type="submit">Escolher um horário</button><button class="btn sec" style="flex:1;min-width:220px" type="button" id="btn-wpp">Prefiro falar pelo WhatsApp</button></div>
       <p class="ok-msg" id="l-ok">Abrimos a agenda numa nova aba. Se não abriu, <a id="l-link" href="#" target="_blank" rel="noopener">clique aqui</a>.</p>
       <p class="fonte">Seus dados de contato e o resultado do teste são usados só para preparar a conversa.</p>
     </form>
@@ -268,8 +268,8 @@ footer{padding:32px 0 48px;color:var(--cor-texto-suave);font-size:14px;border-to
 <footer>
   <div class="wrap">
     <strong>BRC Serviços de Informática · Canal de Distribuição Senior</strong><br>
-    Rua Caçaquera, 39 · Tatuapé · São Paulo/SP · administrativo@brcserv.com.br · brcserv.com.br<br><br>
-    Senior Sistemas e TOTVS Protheus são marcas de seus respectivos titulares. As estimativas desta página são ilustrativas e não constituem orientação tributária.
+    Rua Caçaquera, 39 · Tatuapé · São Paulo/SP · relacionamento@brcserv.com.br · brcserv.com.br<br><br>
+    Senior Sistemas é marca de seus respectivos titulares. Demais marcas citadas pertencem aos seus titulares. As estimativas desta página são ilustrativas e não constituem orientação tributária.
   </div>
 </footer>
 
@@ -277,6 +277,7 @@ footer{padding:32px 0 48px;color:var(--cor-texto-suave);font-size:14px;border-to
 /* ====== CONFIGURAÇÃO ====== */
 var CONFIG = {
   linkAgenda: "https://calendly.com/naiara-resultsales/60min", // trocar pela agenda do especialista ERP da BRC
+  whatsapp: "5534991381413", // WhatsApp que recebe os contatos (DDI+DDD+número)
   endpointLead: ""  // URL que recebe o lead e cria o card no Bitrix (funil BRC, id 13). Vazio = só abre a agenda.
 };
 
@@ -410,6 +411,13 @@ $("lead").addEventListener("submit", function(ev){
   var url = CONFIG.linkAgenda+"?name="+encodeURIComponent(d.nome)+"&email="+encodeURIComponent(d.email)+"&a1="+encodeURIComponent([d.empresa,d.cargo,d.resultado].filter(Boolean).join(" · "));
   $("l-link").href = url; $("l-ok").style.display = "block";
   window.open(url, "_blank", "noopener");
+});
+$("btn-wpp").addEventListener("click", function(){
+  var nome=$("l-nome").value.trim(), emp=$("l-emp").value.trim(), cargo=$("l-cargo").value.trim(), email=$("l-email").value.trim();
+  var t="Olá! Fiz o teste de prontidão para a reforma tributária na página da BRC e quero conversar com um especialista em ERP.\n\n";
+  if(nome||emp) t+="Nome: "+(nome||"-")+"\nEmpresa: "+(emp||"-")+(cargo?"\nCargo: "+cargo:"")+(email?"\nE-mail: "+email:"")+"\n\n";
+  t+="Resultado: "+resumo();
+  window.open("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(t),"_blank","noopener");
 });
 </script>
 </body>
