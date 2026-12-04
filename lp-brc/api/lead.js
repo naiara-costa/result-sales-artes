@@ -113,13 +113,14 @@ async function criarNoBitrix(d) {
     });
   }
 
-  const estrategia = `${ORIGEM_LP} [${d.canal}] | ${d.resumoCurto}${d.cargo ? " | " + d.cargo : ""}`.slice(0, 250);
+  const estrategia = `${ORIGEM_LP} [${d.canal}] ${d.acao === "LIGAR" ? "PEDIU LIGAÇÃO (" + d.periodo + ")" : "via " + d.acao} | ${d.resumoCurto}${d.cargo ? " | " + d.cargo : ""}`.slice(0, 250);
   const comentario = [
     `<b>Lead da ${ORIGEM_LP}</b>`,
     `Empresa: ${esc(d.empresa)}`, `Cargo: ${esc(d.cargo || "-")}`,
     `E-mail: ${esc(d.email)}`, `WhatsApp: ${esc(d.whatsapp || "-")}`,
     `Resultado do teste: ${esc(d.resultado)}`,
     `Canal: ${esc(d.canal)}`,
+    `Pedido: ${d.acao === "LIGAR" ? "quer que liguem (" + esc(d.periodo) + ")" : esc(d.acao)}`,
     d.pagina ? `Página: ${esc(d.pagina)}` : "",
   ].filter(Boolean).join("<br>");
 
@@ -172,6 +173,7 @@ async function avisarTelegram(d, bitrix) {
   const tel = soDigitos(d.whatsapp);
   const wa = tel ? (tel.length <= 11 ? "55" + tel : tel) : "";
   const linhas = [
+    d.acao === "LIGAR" ? `📞 <b>PEDIU LIGAÇÃO na ${ORIGEM_LP} (${esc(d.periodo)}). Perfil ${d.classe}</b>` :
     d.classe === "A" ? `🔥 <b>Lead PRIORITÁRIO na ${ORIGEM_LP}. Ligar agora</b>` :
     d.classe === "B" ? `🔔 <b>Lead novo na ${ORIGEM_LP} (aderente). Ligar hoje</b>` :
     `🔔 <b>Lead novo na ${ORIGEM_LP} (sem teste preenchido, qualificar na ligação)</b>`,
@@ -182,7 +184,7 @@ async function avisarTelegram(d, bitrix) {
     `✉️ ${esc(d.email)}`,
     "",
     `📊 ${esc(d.resultado)}`,
-    `📣 Canal: ${esc(d.canal)}`,
+    `📣 Canal: ${esc(d.canal)} · ação: ${esc(d.acao)}`,
   ];
   if (bitrix && bitrix.dealId) {
     const portal = new URL(bitrixBase()).origin;
@@ -209,7 +211,8 @@ module.exports = async (req, res) => {
   const d = {
     nome: limpa(b.nome, 120), email: limpa(b.email, 160), empresa: limpa(b.empresa, 160),
     cargo: limpa(b.cargo, 120), whatsapp: limpa(b.whatsapp, 40), resultado: limpa(b.resultado, 600),
-    resumoCurto: limpa(b.resumoCurto, 200) || "teste preenchido", card: limpa(b.card, 20), canal: limpa(b.canal, 60).replace(/[^\w:./-]/g, "") || "direto", pagina: limpa(b.pagina, 300),
+    resumoCurto: limpa(b.resumoCurto, 200) || "teste preenchido", card: limpa(b.card, 20), acao: ({ ligar: "LIGAR", agenda: "agenda", whatsapp: "WhatsApp" })[limpa(b.acao, 12)] || "form", periodo: limpa(b.periodo, 20),
+    canal: limpa(b.canal, 60).replace(/[^\w:./-]/g, "") || "direto", pagina: limpa(b.pagina, 300),
   };
   // perfil (repete no servidor a regra da página)
   const q = b.perfil && typeof b.perfil === "object" ? b.perfil : null;
