@@ -535,7 +535,7 @@ $("lead").addEventListener("submit", function(ev){
     bt.disabled = false; bt.textContent = "Enviar e aguardar a ligação";
     if(j && j.ok){
       $("lead").classList.add("enviado");
-      okMsg("<b>Recebido, "+d.nome.split(" ")[0]+".</b>Um especialista em ERP da BRC vai ligar para <span class=nw>"+d.whatsapp+"</span> ("+d.periodo+"), em até 1 dia útil. Não precisa preencher mais nada."+(protocolo?"<br><small>Protocolo #"+protocolo+"</small>":""));
+      okMsg("<b>Recebido, "+d.nome.split(" ")[0]+".</b>A equipe da BRC vai ligar para <span class=nw>"+d.whatsapp+"</span> ("+d.periodo+"), em até 1 dia útil. Não precisa preencher mais nada."+(protocolo?"<br><small>Protocolo #"+protocolo+"</small>":""));
     } else {
       $("l-erro").innerHTML = "Não conseguimos enviar agora. Tente de novo ou fale pelo WhatsApp.";
     }
