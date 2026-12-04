@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Seu ERP atual está pronto para a reforma tributária? | BRC, Canal Senior</title>
+<title>Seu ERP está pronto para a reforma tributária? | BRC</title>
 <meta name="description" content="Teste de 3 minutos para gestores que usam Protheus, ERP próprio ou regional: onde o seu sistema atual pode travar entre 2026 e 2033, e o que perguntar ao seu fornecedor. Resultado na tela, sem cadastro.">
 <style>
 :root{
@@ -255,6 +255,7 @@ footer{padding:32px 0 48px;color:var(--cor-texto-suave);font-size:14px;border-to
         <label for="l-cargo">Cargo<input id="l-cargo" autocomplete="organization-title"></label>
         <label for="l-tel">WhatsApp<input id="l-tel" type="tel" autocomplete="tel" inputmode="tel"></label>
       </div>
+      <input id="l-site" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <p class="erro" id="l-erro" role="alert"></p>
       <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn" style="flex:1;min-width:220px" type="submit">Escolher um horário</button><button class="btn sec" style="flex:1;min-width:220px" type="button" id="btn-wpp">Prefiro falar pelo WhatsApp</button></div>
       <p class="ok-msg" id="l-ok">Abrimos a agenda numa nova aba. Se não abriu, <a id="l-link" href="#" target="_blank" rel="noopener">clique aqui</a>.</p>
@@ -278,7 +279,7 @@ footer{padding:32px 0 48px;color:var(--cor-texto-suave);font-size:14px;border-to
 var CONFIG = {
   linkAgenda: "https://calendly.com/naiara-resultsales/60min", // trocar pela agenda do especialista ERP da BRC
   whatsapp: "5534991381413", // WhatsApp que recebe os contatos (DDI+DDD+número)
-  endpointLead: ""  // URL que recebe o lead e cria o card no Bitrix (funil BRC, id 13). Vazio = só abre a agenda.
+  endpointLead: (location.hostname.indexOf("vercel.app")>-1 ? "" : "https://brc-reforma-tributaria.vercel.app") + "/api/lead"  // cria o card no Bitrix (funil 13) e avisa no Telegram
 };
 
 var PERGUNTAS = [
@@ -399,25 +400,51 @@ function resumo(){
     " | Customizações: "+ultimo.custom+" | Integrações: "+ultimo.integ+(ultimo.custoAno?" | Trabalho manual: "+brl.format(ultimo.custoAno)+"/ano":"");
 }
 
+var CARD_URL = (new URLSearchParams(location.search)).get("card") || "";
+var leadEnviado = null, protocolo = "";
+function resumoCurto(){
+  if(!ultimo) return "sem teste";
+  return "prontidão "+nf.format(ultimo.pts)+"/"+PERGUNTAS.length+" ("+ultimo.rotulo+"), "+ultimo.erp;
+}
+function dadosLead(){
+  return {nome:$("l-nome").value.trim(), email:$("l-email").value.trim(), empresa:$("l-emp").value.trim(),
+          cargo:$("l-cargo").value.trim(), whatsapp:$("l-tel").value.trim(), resultado:resumo(), resumoCurto:resumoCurto(),
+          card:CARD_URL, site:$("l-site").value, pagina:location.href.split("#")[0], origem:"LP Reforma BRC"};
+}
+function enviarLead(d){
+  var chave = [d.nome,d.email,d.empresa,d.whatsapp,d.resultado].join("|");
+  if(leadEnviado && leadEnviado.chave===chave) return leadEnviado.p;
+  var p = fetch(CONFIG.endpointLead,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(d),keepalive:true})
+    .then(function(r){return r.json();}).then(function(j){ if(j && j.card_id) protocolo = String(j.card_id); return j; })
+    .catch(function(){ return null; });
+  leadEnviado = {chave:chave, p:p};
+  return p;
+}
+function valido(d){ return d.nome && d.empresa && /^\S+@\S+\.\S+$/.test(d.email); }
+
 $("lead").addEventListener("submit", function(ev){
   ev.preventDefault();
-  var d = {nome:$("l-nome").value.trim(), email:$("l-email").value.trim(), empresa:$("l-emp").value.trim(),
-           cargo:$("l-cargo").value.trim(), whatsapp:$("l-tel").value.trim(), resultado:resumo(), origem:"LP calculadora reforma BRC"};
-  if(!d.nome||!d.empresa||!/^\S+@\S+\.\S+$/.test(d.email)){ $("l-erro").textContent = "Preencha nome, e-mail e empresa."; return; }
+  var d = dadosLead();
+  if(!valido(d)){ $("l-erro").textContent = "Preencha nome, e-mail e empresa."; return; }
   $("l-erro").textContent = "";
-  if(CONFIG.endpointLead){
-    try{ fetch(CONFIG.endpointLead,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(d)}); }catch(e){}
-  }
+  if(CONFIG.endpointLead) enviarLead(d);
   var url = CONFIG.linkAgenda+"?name="+encodeURIComponent(d.nome)+"&email="+encodeURIComponent(d.email)+"&a1="+encodeURIComponent([d.empresa,d.cargo,d.resultado].filter(Boolean).join(" · "));
   $("l-link").href = url; $("l-ok").style.display = "block";
   window.open(url, "_blank", "noopener");
 });
 $("btn-wpp").addEventListener("click", function(){
-  var nome=$("l-nome").value.trim(), emp=$("l-emp").value.trim(), cargo=$("l-cargo").value.trim(), email=$("l-email").value.trim();
+  var d = dadosLead();
   var t="Olá! Fiz o teste de prontidão para a reforma tributária na página da BRC e quero conversar com um especialista em ERP.\n\n";
-  if(nome||emp) t+="Nome: "+(nome||"-")+"\nEmpresa: "+(emp||"-")+(cargo?"\nCargo: "+cargo:"")+(email?"\nE-mail: "+email:"")+"\n\n";
+  if(d.nome||d.empresa) t+="Nome: "+(d.nome||"-")+"\nEmpresa: "+(d.empresa||"-")+(d.cargo?"\nCargo: "+d.cargo:"")+(d.email?"\nE-mail: "+d.email:"")+"\n\n";
   t+="Resultado: "+resumo();
-  window.open("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(t),"_blank","noopener");
+  var montar = function(){ return "https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(t+(protocolo?"\n\nProtocolo #"+protocolo:"")); };
+  if(CONFIG.endpointLead && valido(d)){
+    var w = window.open("", "_blank");
+    var pronto = false, abrir = function(){ if(pronto) return; pronto = true; if(w){ w.location.href = montar(); } else { location.href = montar(); } };
+    enviarLead(d).then(abrir); setTimeout(abrir, 2500);
+  } else {
+    window.open(montar(),"_blank","noopener");
+  }
 });
 </script>
 </body>
