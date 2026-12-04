@@ -113,7 +113,7 @@ async function criarNoBitrix(d) {
     });
   }
 
-  const estrategia = `${ORIGEM_LP}: ${d.resumoCurto}${d.cargo ? ", " + d.cargo : ""}. Ligar já.`.slice(0, 250);
+  const estrategia = `${ORIGEM_LP} | ${d.resumoCurto}${d.cargo ? " | " + d.cargo : ""}`.slice(0, 250);
   const comentario = [
     `<b>Lead da ${ORIGEM_LP}</b>`,
     `Empresa: ${esc(d.empresa)}`, `Cargo: ${esc(d.cargo || "-")}`,
@@ -166,7 +166,9 @@ async function avisarTelegram(d, bitrix) {
   const tel = soDigitos(d.whatsapp);
   const wa = tel ? (tel.length <= 11 ? "55" + tel : tel) : "";
   const linhas = [
-    `🔥 <b>Lead novo na ${ORIGEM_LP}. Ligar agora</b>`,
+    d.classe === "A" ? `🔥 <b>Lead PRIORITÁRIO na ${ORIGEM_LP}. Ligar agora</b>` :
+    d.classe === "B" ? `🔔 <b>Lead novo na ${ORIGEM_LP} (aderente). Ligar hoje</b>` :
+    `🔔 <b>Lead novo na ${ORIGEM_LP} (sem teste preenchido, qualificar na ligação)</b>`,
     "",
     `<b>${esc(d.nome)}</b>${d.cargo ? " · " + esc(d.cargo) : ""}`,
     `🏢 ${esc(d.empresa)}`,
@@ -200,11 +202,18 @@ module.exports = async (req, res) => {
   const d = {
     nome: limpa(b.nome, 120), email: limpa(b.email, 160), empresa: limpa(b.empresa, 160),
     cargo: limpa(b.cargo, 120), whatsapp: limpa(b.whatsapp, 40), resultado: limpa(b.resultado, 600),
-    resumoCurto: limpa(b.resumoCurto, 120) || "teste preenchido", card: limpa(b.card, 20), pagina: limpa(b.pagina, 300),
+    resumoCurto: limpa(b.resumoCurto, 200) || "teste preenchido", card: limpa(b.card, 20), pagina: limpa(b.pagina, 300),
   };
+  // perfil (repete no servidor a regra da página)
+  const q = b.perfil && typeof b.perfil === "object" ? b.perfil : null;
+  d.classe = !q ? "?" :
+    (q.func === "ate99" || q.fat === "ate50" || (q.fat === "nd" && q.func === "100-249") || q.inv === "sem") ? "C" :
+    (q.inv === "aprovado" || q.inv === "6m") ? "A" : "B";
   if (!d.nome || !d.empresa || !/^\S+@\S+\.\S+$/.test(d.email)) {
     return res.status(400).json({ ok: false, erro: "Preencha nome, e-mail e empresa." });
   }
+
+  if (d.classe === "C") return res.status(200).json({ ok: true, card_id: null, perfil: "fora" });
 
   let bitrix = null;
   if (bitrixBase()) {

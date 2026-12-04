@@ -152,8 +152,54 @@ footer{padding:32px 0 48px;color:var(--cor-texto-suave);font-size:14px;border-to
 <section id="teste">
   <p class="passo">Teste de prontidão do seu sistema atual</p>
   <h2>Responda com o que você sabe hoje</h2>
-  <p style="color:var(--cor-texto-suave)">Nada do que você preencher aqui é enviado ou guardado. O resultado aparece só na sua tela.</p>
+  <p style="color:var(--cor-texto-suave)">O resultado aparece na hora, na sua tela. Nada é enviado à BRC a menos que você peça a conversa no fim da página.</p>
   <form id="calc" class="card" novalidate>
+    <fieldset>
+      <legend>Sua empresa</legend>
+      <p class="fonte" style="margin-top:4px">As respostas mudam o que o teste mostra: o peso das customizações, do split payment e da apuração em paralelo depende do tamanho da operação. Basta escolher a faixa.</p>
+      <div class="grade">
+        <label for="q-func">Pessoas na empresa (todas as unidades)
+          <select id="q-func">
+            <option value="">Selecione</option>
+            <option value="ate99">Até 99</option>
+            <option value="100-249">100 a 249</option>
+            <option value="250-499">250 a 499</option>
+            <option value="500-999">500 a 999</option>
+            <option value="1000+">1.000 ou mais</option>
+          </select>
+        </label>
+        <label for="q-fat">Faturamento anual do grupo
+          <small>Faixa aproximada, sem número exato</small>
+          <select id="q-fat">
+            <option value="">Selecione</option>
+            <option value="ate50">Até R$ 50 milhões</option>
+            <option value="50-100">R$ 50 a 100 milhões</option>
+            <option value="100-300">R$ 100 a 300 milhões</option>
+            <option value="300-1000">R$ 300 milhões a R$ 1 bilhão</option>
+            <option value="1000+">Acima de R$ 1 bilhão</option>
+            <option value="nd">Prefiro não informar</option>
+          </select>
+        </label>
+        <label for="q-proc">Como os processos estão hoje
+          <select id="q-proc">
+            <option value="">Selecione</option>
+            <option value="baixo">Muito na planilha, cada área do seu jeito</option>
+            <option value="medio">Principais processos no sistema, com remendos</option>
+            <option value="alto">Processos desenhados, com dono e indicadores</option>
+          </select>
+        </label>
+        <label for="q-inv">Orçamento para sistema e reforma
+          <select id="q-inv">
+            <option value="">Selecione</option>
+            <option value="aprovado">Já existe verba aprovada para 2026/2027</option>
+            <option value="6m">Vamos definir nos próximos 6 meses</option>
+            <option value="nao_discutido">Ainda não foi discutido</option>
+            <option value="sem">Não há verba para sistema agora</option>
+          </select>
+        </label>
+      </div>
+    </fieldset>
+
     <fieldset>
       <legend>Seu cenário</legend>
       <div class="grade">
@@ -222,6 +268,7 @@ footer{padding:32px 0 48px;color:var(--cor-texto-suave);font-size:14px;border-to
     <div id="r-riscos"></div>
     <div id="r-custo"></div>
     <div class="forn" id="r-forn"></div>
+    <div id="r-cta"></div>
     <p class="premissas">Como calculamos: a nota soma 1 ponto por "Sim" e 0,5 por "Em andamento". As horas são pessoas × horas por semana × 52 semanas, e o custo é horas × custo por hora. Não estimamos quanto um sistema novo economizaria: isso depende do seu processo e só faz sentido com os seus dados.</p>
   </div>
 </section>
@@ -247,6 +294,11 @@ footer{padding:32px 0 48px;color:var(--cor-texto-suave);font-size:14px;border-to
       <li>uma comparação entre adaptar o que você tem e migrar, com os seus números;</li>
       <li>a lista do que cobrar do seu fornecedor atual, se a decisão for ficar.</li>
     </ul>
+    <div class="card" id="fora-perfil" style="display:none;color:var(--cor-texto)">
+      <h3 style="margin-top:0">Pelo porte que você informou, esta conversa ainda não é o melhor próximo passo</h3>
+      <p style="color:var(--cor-texto-suave)">O diagnóstico com o especialista da BRC foi desenhado para operações maiores e com projeto de sistema no horizonte. No seu caso, o que mais rende agora é levar as 3 perguntas do resultado ao seu fornecedor atual e pedir as respostas por escrito.</p>
+      <p style="color:var(--cor-texto-suave);margin-bottom:0">Se o cenário mudar, <a href="#teste" id="refazer" style="color:var(--cor-destaque-escuro)">refaça o teste</a>.</p>
+    </div>
     <form class="lead card" id="lead" novalidate>
       <div class="grade">
         <label for="l-nome">Nome<input id="l-nome" autocomplete="name" required></label>
@@ -319,6 +371,10 @@ var FORNECEDOR = {
          "Existe um cronograma por escrito para apuração em paralelo e split payment?"]
 };
 
+var ROT = {func:{"ate99":"até 99 pessoas","100-249":"100-249 pessoas","250-499":"250-499 pessoas","500-999":"500-999 pessoas","1000+":"1.000+ pessoas"},
+  fat:{"ate50":"até R$ 50 mi","50-100":"R$ 50-100 mi","100-300":"R$ 100-300 mi","300-1000":"R$ 300 mi-1 bi","1000+":"acima de R$ 1 bi","nd":"faturamento n/i"},
+  proc:{"baixo":"processos em planilha","medio":"processos com remendos","alto":"processos maduros"},
+  inv:{"aprovado":"verba aprovada","6m":"verba em 6 meses","nao_discutido":"verba não discutida","sem":"sem verba"}};
 var NOME_ERP = {protheus:"Protheus", totvs:"sistema TOTVS", proprio:"ERP próprio", regional:"ERP regional", outro:"ERP"};
 
 /* === CÁLCULO (funções puras) === */
@@ -335,6 +391,18 @@ function nivel(pontos, total){
 function custoManual(func, horas, custo){
   var horasAno = func * horas * 52;
   return {horasAno:horasAno, horasMes:horasAno/12, custoAno:horasAno*custo};
+}
+/* Perfil do lead. Fora: menos de 100 pessoas, faturamento abaixo de R$ 50 mi ou sem verba.
+   Faturamento não informado: decide pelo porte (250+ pessoas segue). */
+function perfil(q){
+  var motivos = [];
+  if(q.func==="ate99") motivos.push("menos de 100 pessoas");
+  if(q.fat==="ate50") motivos.push("faturamento abaixo de R$ 50 mi");
+  if(q.fat==="nd" && q.func==="100-249") motivos.push("faturamento não informado e porte 100-249");
+  if(q.inv==="sem") motivos.push("sem verba para sistema");
+  if(motivos.length) return {classe:"C", rotulo:"Fora do perfil", motivos:motivos};
+  var quente = (q.inv==="aprovado"||q.inv==="6m");
+  return {classe: quente?"A":"B", rotulo: quente?"Prioritário":"Aderente", motivos:[]};
 }
 /* === FIM CÁLCULO === */
 
@@ -364,6 +432,8 @@ $("calc").addEventListener("submit", function(ev){
     var r = document.querySelector('input[name="q'+i+'"]:checked');
     if(r) resp.push(Number(r.value)); else { resp.push(null); faltam++; }
   });
+  var q = {func:$("q-func").value, fat:$("q-fat").value, proc:$("q-proc").value, inv:$("q-inv").value};
+  if(!q.func||!q.fat||!q.proc||!q.inv){ $("erro").textContent = "Preencha as 4 perguntas sobre a sua empresa, no início do teste."; return; }
   if(faltam){ $("erro").textContent = "Responda as "+PERGUNTAS.length+" perguntas de prontidão (faltam "+faltam+")."; return; }
   var func=num("func"), horas=num("horas"), custo=num("custo"), integ=num("integ");
   if(func<0||horas<0||custo<0||integ<0||horas>40){ $("erro").textContent = "Confira os números: valores não podem ser negativos e as horas por semana vão até 40."; return; }
@@ -389,14 +459,19 @@ $("calc").addEventListener("submit", function(ev){
 
   $("r-forn").innerHTML = "<h3>3 perguntas para fazer ao seu fornecedor esta semana</h3><ol><li>"+FORNECEDOR[erp].join("</li><li>")+"</li></ol>";
 
-  ultimo = {erp:NOME_ERP[erp], area:$("area").options[$("area").selectedIndex].text, custom:custom, integ:integ, pts:pts, rotulo:n.rotulo, custoAno:c.custoAno};
+  var pf = perfil(q);
+  $("lead").style.display = pf.classe==="C" ? "none" : "";
+  $("fora-perfil").style.display = pf.classe==="C" ? "block" : "none";
+  $("r-cta").innerHTML = pf.classe==="C" ? "" : '<p style="margin-top:16px"><a class="btn" href="#conversa">Levar este resultado para uma conversa</a></p>';
+  ultimo = {q:q, perfil:pf, erp:NOME_ERP[erp], area:$("area").options[$("area").selectedIndex].text, custom:custom, integ:integ, pts:pts, rotulo:n.rotulo, custoAno:c.custoAno};
   $("resultado").classList.add("on");
   $("resultado").scrollIntoView({behavior:"smooth", block:"start"});
 });
 
 function resumo(){
   if(!ultimo) return "Teste não preenchido";
-  return "ERP: "+ultimo.erp+" | Área: "+ultimo.area+" | Prontidão "+nf.format(ultimo.pts)+"/"+PERGUNTAS.length+" ("+ultimo.rotulo+")"+
+  var q = ultimo.q;
+  return "Perfil "+ultimo.perfil.classe+" ("+ultimo.perfil.rotulo+") | "+ROT.func[q.func]+" | "+ROT.fat[q.fat]+" | "+ROT.proc[q.proc]+" | "+ROT.inv[q.inv]+" | ERP: "+ultimo.erp+" | Área: "+ultimo.area+" | Prontidão "+nf.format(ultimo.pts)+"/"+PERGUNTAS.length+" ("+ultimo.rotulo+")"+
     " | Customizações: "+ultimo.custom+" | Integrações: "+ultimo.integ+(ultimo.custoAno?" | Trabalho manual: "+brl.format(ultimo.custoAno)+"/ano":"");
 }
 
@@ -404,12 +479,13 @@ var CARD_URL = (new URLSearchParams(location.search)).get("card") || "";
 var leadEnviado = null, protocolo = "";
 function resumoCurto(){
   if(!ultimo) return "sem teste";
-  return "prontidão "+nf.format(ultimo.pts)+"/"+PERGUNTAS.length+" ("+ultimo.rotulo+"), "+ultimo.erp;
+  var q = ultimo.q;
+  return ultimo.perfil.classe+": "+ROT.func[q.func]+", "+ROT.fat[q.fat]+", "+ROT.inv[q.inv]+", "+ROT.proc[q.proc]+", prontidão "+nf.format(ultimo.pts)+"/"+PERGUNTAS.length+" ("+ultimo.rotulo+"), "+ultimo.erp;
 }
 function dadosLead(){
   return {nome:$("l-nome").value.trim(), email:$("l-email").value.trim(), empresa:$("l-emp").value.trim(),
           cargo:$("l-cargo").value.trim(), whatsapp:$("l-tel").value.trim(), resultado:resumo(), resumoCurto:resumoCurto(),
-          card:CARD_URL, site:$("l-site").value, pagina:location.href.split("#")[0], origem:"LP Reforma BRC"};
+          card:CARD_URL, perfil: ultimo ? ultimo.q : null, site:$("l-site").value, pagina:location.href.split("#")[0], origem:"LP Reforma BRC"};
 }
 function enviarLead(d){
   var chave = [d.nome,d.email,d.empresa,d.whatsapp,d.resultado].join("|");
@@ -420,7 +496,7 @@ function enviarLead(d){
   leadEnviado = {chave:chave, p:p};
   return p;
 }
-function valido(d){ return d.nome && d.empresa && /^\S+@\S+\.\S+$/.test(d.email); }
+function valido(d){ return !(ultimo && ultimo.perfil.classe==="C") && d.nome && d.empresa && /^\S+@\S+\.\S+$/.test(d.email); }
 
 $("lead").addEventListener("submit", function(ev){
   ev.preventDefault();
