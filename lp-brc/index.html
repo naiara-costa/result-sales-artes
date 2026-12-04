@@ -476,7 +476,10 @@ function resumo(){
     " | Customizações: "+ultimo.custom+" | Integrações: "+ultimo.integ+(ultimo.custoAno?" | Trabalho manual: "+brl.format(ultimo.custoAno)+"/ano":"");
 }
 
-var CARD_URL = (new URLSearchParams(location.search)).get("card") || "";
+var QS = new URLSearchParams(location.search);
+var CARD_URL = QS.get("card") || "";
+/* canal de origem: ?o=email-realizados  (ou utm_source/utm_medium/utm_campaign) */
+var CANAL = (QS.get("o") || [QS.get("utm_source"),QS.get("utm_medium"),QS.get("utm_campaign")].filter(Boolean).join("/") || (document.referrer ? "site:"+(new URL(document.referrer)).hostname : "direto")).slice(0,60);
 var leadEnviado = null, protocolo = "";
 function resumoCurto(){
   if(!ultimo) return "sem teste";
@@ -486,7 +489,7 @@ function resumoCurto(){
 function dadosLead(){
   return {nome:$("l-nome").value.trim(), email:$("l-email").value.trim(), empresa:$("l-emp").value.trim(),
           cargo:$("l-cargo").value.trim(), whatsapp:$("l-tel").value.trim(), resultado:resumo(), resumoCurto:resumoCurto(),
-          card:CARD_URL, perfil: ultimo ? ultimo.q : null, site:$("l-site").value, pagina:location.href.split("#")[0], origem:"LP Reforma BRC"};
+          card:CARD_URL, canal:CANAL, perfil: ultimo ? ultimo.q : null, site:$("l-site").value, pagina:location.href.split("#")[0], origem:"LP Reforma BRC"};
 }
 function enviarLead(d){
   var chave = [d.nome,d.email,d.empresa,d.whatsapp,d.resultado].join("|");

@@ -113,12 +113,13 @@ async function criarNoBitrix(d) {
     });
   }
 
-  const estrategia = `${ORIGEM_LP} | ${d.resumoCurto}${d.cargo ? " | " + d.cargo : ""}`.slice(0, 250);
+  const estrategia = `${ORIGEM_LP} [${d.canal}] | ${d.resumoCurto}${d.cargo ? " | " + d.cargo : ""}`.slice(0, 250);
   const comentario = [
     `<b>Lead da ${ORIGEM_LP}</b>`,
     `Empresa: ${esc(d.empresa)}`, `Cargo: ${esc(d.cargo || "-")}`,
     `E-mail: ${esc(d.email)}`, `WhatsApp: ${esc(d.whatsapp || "-")}`,
     `Resultado do teste: ${esc(d.resultado)}`,
+    `Canal: ${esc(d.canal)}`,
     d.pagina ? `Página: ${esc(d.pagina)}` : "",
   ].filter(Boolean).join("<br>");
 
@@ -128,7 +129,7 @@ async function criarNoBitrix(d) {
     ASSIGNED_BY_ID: responsavel,
     CONTACT_ID: contatoId,
     SOURCE_ID: "WEB",
-    SOURCE_DESCRIPTION: ORIGEM_LP,
+    SOURCE_DESCRIPTION: `${ORIGEM_LP} [${d.canal}]`,
     COMMENTS: comentario,
   };
   if (etapa) fields.STAGE_ID = etapa;
@@ -176,6 +177,7 @@ async function avisarTelegram(d, bitrix) {
     `✉️ ${esc(d.email)}`,
     "",
     `📊 ${esc(d.resultado)}`,
+    `📣 Canal: ${esc(d.canal)}`,
   ];
   if (bitrix && bitrix.dealId) {
     const portal = new URL(bitrixBase()).origin;
@@ -202,7 +204,7 @@ module.exports = async (req, res) => {
   const d = {
     nome: limpa(b.nome, 120), email: limpa(b.email, 160), empresa: limpa(b.empresa, 160),
     cargo: limpa(b.cargo, 120), whatsapp: limpa(b.whatsapp, 40), resultado: limpa(b.resultado, 600),
-    resumoCurto: limpa(b.resumoCurto, 200) || "teste preenchido", card: limpa(b.card, 20), pagina: limpa(b.pagina, 300),
+    resumoCurto: limpa(b.resumoCurto, 200) || "teste preenchido", card: limpa(b.card, 20), canal: limpa(b.canal, 60).replace(/[^\w:./-]/g, "") || "direto", pagina: limpa(b.pagina, 300),
   };
   // perfil (repete no servidor a regra da página)
   const q = b.perfil && typeof b.perfil === "object" ? b.perfil : null;
