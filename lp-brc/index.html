@@ -172,8 +172,7 @@ footer{padding:32px 0 48px;color:var(--cor-texto-suave);font-size:14px;border-to
           <small>Faixa aproximada, sem número exato</small>
           <select id="q-fat">
             <option value="">Selecione</option>
-            <option value="ate30">Até R$ 30 milhões</option>
-            <option value="31-39">R$ 31 a 39 milhões</option>
+            <option value="ate39">Até R$ 39 milhões</option>
             <option value="40-50">R$ 40 a 50 milhões</option>
             <option value="51-100">R$ 51 a 100 milhões</option>
             <option value="101-300">R$ 101 a 300 milhões</option>
@@ -374,7 +373,7 @@ var FORNECEDOR = {
 };
 
 var ROT = {func:{"ate99":"até 99 pessoas","100-249":"100-249 pessoas","250-499":"250-499 pessoas","500-999":"500-999 pessoas","1000+":"1.000+ pessoas"},
-  fat:{"ate30":"até R$ 30 mi","31-39":"R$ 31-39 mi","40-50":"R$ 40-50 mi (limítrofe)","51-100":"R$ 51-100 mi","101-300":"R$ 101-300 mi","301-1000":"R$ 301 mi-1 bi","1000+":"+R$ 1 bi","nd":"faturamento n/i"},
+  fat:{"ate39":"até R$ 39 mi","40-50":"R$ 40-50 mi (limítrofe)","51-100":"R$ 51-100 mi","101-300":"R$ 101-300 mi","301-1000":"R$ 301 mi-1 bi","1000+":"+R$ 1 bi","nd":"faturamento n/i"},
   proc:{"baixo":"processos em planilha","medio":"processos com remendos","alto":"processos maduros"},
   inv:{"aprovado":"verba aprovada","6m":"verba em 6 meses","nao_discutido":"verba não discutida","sem":"sem verba"}};
 var NOME_ERP = {protheus:"Protheus", totvs:"sistema TOTVS", proprio:"ERP próprio", regional:"ERP regional", outro:"ERP"};
@@ -399,7 +398,7 @@ function custoManual(func, horas, custo){
 function perfil(q){
   var motivos = [];
   if(q.func==="ate99") motivos.push("menos de 100 pessoas");
-  if(q.fat==="ate30"||q.fat==="31-39") motivos.push("faturamento até R$ 39 mi");
+  if(q.fat==="ate39") motivos.push("faturamento até R$ 39 mi");
   if(q.inv==="sem") motivos.push("sem verba para sistema");
   if(motivos.length) return {classe:"C", rotulo:"Fora do perfil", motivos:motivos};
   var quente = (q.inv==="aprovado"||q.inv==="6m");
