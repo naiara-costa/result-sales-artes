@@ -207,7 +207,8 @@ module.exports = async (req, res) => {
   // perfil (repete no servidor a regra da página)
   const q = b.perfil && typeof b.perfil === "object" ? b.perfil : null;
   d.classe = !q ? "?" :
-    (q.func === "ate99" || q.fat === "ate50" || (q.fat === "nd" && q.func === "100-249") || q.inv === "sem") ? "C" :
+    (q.func === "ate99" || q.fat === "ate20" || q.fat === "20-40" || q.fat === "ate50" || q.inv === "sem") ? "C" :
+    q.fat === "40-50" ? "B" :
     (q.inv === "aprovado" || q.inv === "6m") ? "A" : "B";
   if (!d.nome || !d.empresa || !/^\S+@\S+\.\S+$/.test(d.email)) {
     return res.status(400).json({ ok: false, erro: "Preencha nome, e-mail e empresa." });

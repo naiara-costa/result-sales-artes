@@ -172,7 +172,9 @@ footer{padding:32px 0 48px;color:var(--cor-texto-suave);font-size:14px;border-to
           <small>Faixa aproximada, sem número exato</small>
           <select id="q-fat">
             <option value="">Selecione</option>
-            <option value="ate50">Até R$ 50 milhões</option>
+            <option value="ate20">Até R$ 20 milhões</option>
+            <option value="20-40">R$ 20 a 40 milhões</option>
+            <option value="40-50">R$ 40 a 50 milhões</option>
             <option value="50-100">R$ 50 a 100 milhões</option>
             <option value="100-300">R$ 100 a 300 milhões</option>
             <option value="300-1000">R$ 300 milhões a R$ 1 bilhão</option>
@@ -372,7 +374,7 @@ var FORNECEDOR = {
 };
 
 var ROT = {func:{"ate99":"até 99 pessoas","100-249":"100-249 pessoas","250-499":"250-499 pessoas","500-999":"500-999 pessoas","1000+":"1.000+ pessoas"},
-  fat:{"ate50":"até R$ 50 mi","50-100":"R$ 50-100 mi","100-300":"R$ 100-300 mi","300-1000":"R$ 300 mi-1 bi","1000+":"acima de R$ 1 bi","nd":"faturamento n/i"},
+  fat:{"ate20":"até R$ 20 mi","20-40":"R$ 20-40 mi","40-50":"R$ 40-50 mi (limítrofe)","50-100":"R$ 50-100 mi","100-300":"R$ 100-300 mi","300-1000":"R$ 300 mi-1 bi","1000+":"acima de R$ 1 bi","nd":"faturamento n/i"},
   proc:{"baixo":"processos em planilha","medio":"processos com remendos","alto":"processos maduros"},
   inv:{"aprovado":"verba aprovada","6m":"verba em 6 meses","nao_discutido":"verba não discutida","sem":"sem verba"}};
 var NOME_ERP = {protheus:"Protheus", totvs:"sistema TOTVS", proprio:"ERP próprio", regional:"ERP regional", outro:"ERP"};
@@ -392,16 +394,16 @@ function custoManual(func, horas, custo){
   var horasAno = func * horas * 52;
   return {horasAno:horasAno, horasMes:horasAno/12, custoAno:horasAno*custo};
 }
-/* Perfil do lead. Fora: menos de 100 pessoas, faturamento abaixo de R$ 50 mi ou sem verba.
-   Faturamento não informado: decide pelo porte (250+ pessoas segue). */
+/* Perfil do lead. Fora: menos de 100 pessoas, faturamento abaixo de R$ 40 mi ou sem verba.
+   R$ 40-50 mi: passa como B limítrofe. Faturamento não informado: passa se tiver 100+ pessoas. */
 function perfil(q){
   var motivos = [];
   if(q.func==="ate99") motivos.push("menos de 100 pessoas");
-  if(q.fat==="ate50") motivos.push("faturamento abaixo de R$ 50 mi");
-  if(q.fat==="nd" && q.func==="100-249") motivos.push("faturamento não informado e porte 100-249");
+  if(q.fat==="ate20"||q.fat==="20-40") motivos.push("faturamento abaixo de R$ 40 mi");
   if(q.inv==="sem") motivos.push("sem verba para sistema");
   if(motivos.length) return {classe:"C", rotulo:"Fora do perfil", motivos:motivos};
   var quente = (q.inv==="aprovado"||q.inv==="6m");
+  if(q.fat==="40-50") return {classe:"B", rotulo:"Limítrofe (R$ 40-50 mi)", motivos:[]};
   return {classe: quente?"A":"B", rotulo: quente?"Prioritário":"Aderente", motivos:[]};
 }
 /* === FIM CÁLCULO === */
