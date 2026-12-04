@@ -92,6 +92,9 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid 
 form.lead .grade{margin-bottom:14px}
 .ok-box{display:none;margin-top:14px;padding:16px;border-radius:12px;background:#ecfdf3;border:1px solid #a7e3bf;color:#14532d;font-size:15px}
 .ok-box b{display:block;font-size:17px;margin-bottom:4px}
+.ok-box .nw{white-space:nowrap}
+html{scroll-padding-top:90px}
+#lead.enviado .grade,#lead.enviado #btn-ligar,#lead.enviado .alt-acoes{display:none}
 .alt-acoes{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:12px;font-size:15px;color:var(--cor-texto-suave)}
 .lnk{background:none;border:0;padding:4px 0;color:var(--cor-destaque-escuro);text-decoration:underline;font:inherit;font-weight:600;cursor:pointer}
 footer{padding:32px 0 48px;color:var(--cor-texto-suave);font-size:14px;border-top:1px solid var(--cor-borda);margin-top:24px}
@@ -530,7 +533,8 @@ $("lead").addEventListener("submit", function(ev){
   enviarLead(d).then(function(j){
     bt.disabled = false; bt.textContent = "Enviar e aguardar a ligação";
     if(j && j.ok){
-      okMsg("<b>Recebido, "+d.nome.split(" ")[0]+".</b>Um especialista em ERP da BRC vai ligar para "+d.whatsapp+" ("+d.periodo+"), em até 1 dia útil. Não precisa preencher mais nada."+(protocolo?"<br><small>Protocolo #"+protocolo+"</small>":""));
+      $("lead").classList.add("enviado");
+      okMsg("<b>Recebido, "+d.nome.split(" ")[0]+".</b>Um especialista em ERP da BRC vai ligar para <span class=nw>"+d.whatsapp+"</span> ("+d.periodo+"), em até 1 dia útil. Não precisa preencher mais nada."+(protocolo?"<br><small>Protocolo #"+protocolo+"</small>":""));
     } else {
       $("l-erro").innerHTML = "Não conseguimos enviar agora. Tente de novo ou fale pelo WhatsApp.";
     }
