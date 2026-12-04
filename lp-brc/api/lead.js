@@ -207,7 +207,7 @@ module.exports = async (req, res) => {
   // perfil (repete no servidor a regra da página)
   const q = b.perfil && typeof b.perfil === "object" ? b.perfil : null;
   d.classe = !q ? "?" :
-    (q.func === "ate99" || q.fat === "ate20" || q.fat === "20-40" || q.fat === "ate50" || q.inv === "sem") ? "C" :
+    (q.func === "ate99" || ["ate30", "31-39", "ate20", "20-40", "ate50"].includes(q.fat) || q.inv === "sem") ? "C" :
     q.fat === "40-50" ? "B" :
     (q.inv === "aprovado" || q.inv === "6m") ? "A" : "B";
   if (!d.nome || !d.empresa || !/^\S+@\S+\.\S+$/.test(d.email)) {

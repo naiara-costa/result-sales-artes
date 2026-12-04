@@ -172,12 +172,12 @@ footer{padding:32px 0 48px;color:var(--cor-texto-suave);font-size:14px;border-to
           <small>Faixa aproximada, sem número exato</small>
           <select id="q-fat">
             <option value="">Selecione</option>
-            <option value="ate20">Até R$ 20 milhões</option>
-            <option value="20-40">Mais de R$ 20 até R$ 40 milhões</option>
-            <option value="40-50">Mais de R$ 40 até R$ 50 milhões</option>
-            <option value="50-100">Mais de R$ 50 até R$ 100 milhões</option>
-            <option value="100-300">Mais de R$ 100 até R$ 300 milhões</option>
-            <option value="300-1000">Mais de R$ 300 milhões até R$ 1 bilhão</option>
+            <option value="ate30">Até R$ 30 milhões</option>
+            <option value="31-39">R$ 31 a 39 milhões</option>
+            <option value="40-50">R$ 40 a 50 milhões</option>
+            <option value="51-100">R$ 51 a 100 milhões</option>
+            <option value="101-300">R$ 101 a 300 milhões</option>
+            <option value="301-1000">R$ 301 milhões a R$ 1 bilhão</option>
             <option value="1000+">Mais de R$ 1 bilhão</option>
             <option value="nd">Prefiro não informar</option>
           </select>
@@ -374,7 +374,7 @@ var FORNECEDOR = {
 };
 
 var ROT = {func:{"ate99":"até 99 pessoas","100-249":"100-249 pessoas","250-499":"250-499 pessoas","500-999":"500-999 pessoas","1000+":"1.000+ pessoas"},
-  fat:{"ate20":"até R$ 20 mi","20-40":"+R$ 20 a 40 mi","40-50":"+R$ 40 a 50 mi (limítrofe)","50-100":"+R$ 50 a 100 mi","100-300":"+R$ 100 a 300 mi","300-1000":"+R$ 300 mi a 1 bi","1000+":"+R$ 1 bi","nd":"faturamento n/i"},
+  fat:{"ate30":"até R$ 30 mi","31-39":"R$ 31-39 mi","40-50":"R$ 40-50 mi (limítrofe)","51-100":"R$ 51-100 mi","101-300":"R$ 101-300 mi","301-1000":"R$ 301 mi-1 bi","1000+":"+R$ 1 bi","nd":"faturamento n/i"},
   proc:{"baixo":"processos em planilha","medio":"processos com remendos","alto":"processos maduros"},
   inv:{"aprovado":"verba aprovada","6m":"verba em 6 meses","nao_discutido":"verba não discutida","sem":"sem verba"}};
 var NOME_ERP = {protheus:"Protheus", totvs:"sistema TOTVS", proprio:"ERP próprio", regional:"ERP regional", outro:"ERP"};
@@ -394,12 +394,12 @@ function custoManual(func, horas, custo){
   var horasAno = func * horas * 52;
   return {horasAno:horasAno, horasMes:horasAno/12, custoAno:horasAno*custo};
 }
-/* Perfil do lead. Fora: menos de 100 pessoas, faturamento até R$ 40 mi (inclusive) ou sem verba.
-   Mais de R$ 40 até R$ 50 mi: passa como B limítrofe. Faturamento não informado: passa se tiver 100+ pessoas. */
+/* Perfil do lead. Fora: menos de 100 pessoas, faturamento até R$ 39 mi ou sem verba.
+   R$ 40 a 50 mi: passa como B limítrofe. Faturamento não informado: passa se tiver 100+ pessoas. */
 function perfil(q){
   var motivos = [];
   if(q.func==="ate99") motivos.push("menos de 100 pessoas");
-  if(q.fat==="ate20"||q.fat==="20-40") motivos.push("faturamento até R$ 40 mi");
+  if(q.fat==="ate30"||q.fat==="31-39") motivos.push("faturamento até R$ 39 mi");
   if(q.inv==="sem") motivos.push("sem verba para sistema");
   if(motivos.length) return {classe:"C", rotulo:"Fora do perfil", motivos:motivos};
   var quente = (q.inv==="aprovado"||q.inv==="6m");
