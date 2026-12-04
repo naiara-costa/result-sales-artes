@@ -140,7 +140,12 @@ async function criarNoBitrix(d) {
   if (cardInformado) {
     try {
       const existente = await bx("crm.deal.get", { id: cardInformado });
-      if (existente && String(existente.CATEGORY_ID) === String(cat)) {
+      const fechado = existente && /:(WON|LOSE)$|^(WON|LOSE)$/.test(String(existente.STAGE_ID || ""));
+      if (existente && fechado) {
+        // card antigo já realizado/descartado: abre card novo (oportunidade de ERP) e cita o antigo
+        fields.COMMENTS = comentario + `<br>Card anterior: #${cardInformado} (${existente.STAGE_ID})`;
+        if (existente.COMPANY_ID) fields.COMPANY_ID = existente.COMPANY_ID;
+      } else if (existente && String(existente.CATEGORY_ID) === String(cat)) {
         const upd = { COMMENTS: (existente.COMMENTS ? existente.COMMENTS + "<br><br>" : "") + comentario };
         if (campo) upd[campo] = estrategia;
         await bx("crm.deal.update", { id: cardInformado, fields: upd });
