@@ -295,8 +295,9 @@ footer{padding:32px 0 48px;color:var(--cor-texto-suave);font-size:14px;border-to
 
 <section id="conversa">
   <div class="final">
-    <h2 style="color:#fff">Leve o seu resultado para uma conversa de 30 minutos</h2>
-    <p>Com um especialista em ERP da BRC, canal da Senior Sistemas. Sem demonstração de sistema. Você sai com:</p>
+    <h2 style="color:#fff">30 minutos para transformar seu resultado em próximos passos.</h2>
+    <p>Converse com a equipe da BRC para entender os pontos de atenção do seu ERP e definir o que priorizar na preparação para a reforma tributária.</p>
+    <p>Sem demonstração de sistema. Você sai com:</p>
     <ul>
       <li>os pontos do seu sistema atual que mais pesam até 2033;</li>
       <li>uma comparação entre adaptar o que você tem e migrar, com os seus números;</li>
@@ -477,7 +478,7 @@ $("calc").addEventListener("submit", function(ev){
   var pf = perfil(q);
   $("lead").style.display = pf.classe==="C" ? "none" : "";
   $("fora-perfil").style.display = pf.classe==="C" ? "block" : "none";
-  $("r-cta").innerHTML = pf.classe==="C" ? "" : '<p style="margin-top:16px"><a class="btn" href="#conversa">Levar este resultado para uma conversa</a></p>';
+  $("r-cta").innerHTML = pf.classe==="C" ? "" : '<p style="margin-top:16px"><a class="btn" href="#conversa">Quero definir meus próximos passos</a></p>';
   ultimo = {q:q, perfil:pf, erp:NOME_ERP[erp], area:$("area").options[$("area").selectedIndex].text, custom:custom, integ:integ, pts:pts, rotulo:n.rotulo, custoAno:c.custoAno};
   $("resultado").classList.add("on");
   $("resultado").scrollIntoView({behavior:"smooth", block:"start"});
